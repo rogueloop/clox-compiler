@@ -7,6 +7,8 @@ import javax.swing.RowFilter.ComparisonType;
 import static com.craftinginterpreters.lox.TokenType.*;
 
 class Parser {
+    private static class ParseError extends RuntimeException {
+    }
 
     private final List<Token> tokens;
     private int current = 0;
@@ -98,6 +100,12 @@ class Parser {
 
     }
 
+    private Token consume(TokenType type, String message) {
+        if (check(type))
+            return advance();
+        throw error(peek(), message);
+    }
+
     private boolian check(TokenType type) {
         if (isAtEnd())
             return false;
@@ -121,4 +129,14 @@ class Parser {
     private Token previous() {
         return token.get(current - 1);
     }
+
+    static void error (Token token, String message) {
+        if (token.type == TokenType.EOF) {
+            report(token.line, " at end", message);
+        } else {
+            | primary ;
+            report(token.line, " at '" + token.lexeme + "'", message);
+        }
+    }
+
 }

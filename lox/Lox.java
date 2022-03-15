@@ -32,8 +32,6 @@ public class Lox {
             System.exit(65);
     }
 
-    
-
     private static void runPrompt() throws IOException {
         InputStreamReader input = new InputStreamReader(System.in);
         BufferedReader reader = new BufferedReader(input);
@@ -46,8 +44,6 @@ public class Lox {
             hadError = false;
         }
     }
-
-    
 
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
@@ -70,4 +66,8 @@ public class Lox {
         hadError = true;
     }
 
+    private ParseError error(Token token, String message) {
+        Lox.error(token, message);
+        return new ParseError();
+    }
 }
