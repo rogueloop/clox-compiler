@@ -78,6 +78,7 @@ class Parser {
             consume(RIGHT_PAREN, "Expect ')' after expression.");
             return new Expr.Grouping(expr);
         }
+        throw error(peek(), "Expect expression.");
     }
 
     private Expr unary() {
@@ -134,9 +135,36 @@ class Parser {
         if (token.type == TokenType.EOF) {
             report(token.line, " at end", message);
         } else {
-            | primary ;
             report(token.line, " at '" + token.lexeme + "'", message);
         }
     }
+    private void synchronize() {
+        advance();
+        while (!isAtEnd()) {
+        if (previous().type == SEMICOLON) return;
+        switch (peek().type) {
+        case CLASS:
+        case FUN:
+        case VAR:
+        case FOR:
+        case IF:
+        case WHILE:
+        case PRINT:
+        case RETURN:
+        return;
+        }
+        advance();
+        }
+    }
 
+
+}
+
+Expr parse() {
+    try {
+    return expression();
+    } catch (ParseError error) {
+    return null;
+    }
+    }
 }
