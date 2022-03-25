@@ -1,7 +1,7 @@
 package com.craftinginterpreters.lox;
 
 import java.util.List;
-
+import java.util.ArrayList;
 import javax.swing.RowFilter.ComparisonType;
 
 import static com.craftinginterpreters.lox.TokenType.*;
@@ -21,6 +21,24 @@ class Parser {
     private Expr expression() {
         return eqality();
 
+    }
+
+    private Stmt statement() {
+        if (match(PRINT))
+            return printStatement();
+        return expressionStatement();
+    }
+
+    private Stmt printStatement() {
+        Expr value = expression();
+        consume(SEMICOLON, "Expect ';' after value.");
+        return new Stmt.Print(value);
+    }
+
+    private Stmt expressionStatement() {
+        Expr expr = expression();
+        consume(SEMICOLON, "Expect ';' after expression.");
+        return new Stmt.Expression(expr);
     }
 
     private Expr equality() {
@@ -131,40 +149,41 @@ class Parser {
         return token.get(current - 1);
     }
 
-    static void error (Token token, String message) {
+    static void error(Token token, String message) {
         if (token.type == TokenType.EOF) {
             report(token.line, " at end", message);
         } else {
             report(token.line, " at '" + token.lexeme + "'", message);
         }
     }
+
     private void synchronize() {
         advance();
         while (!isAtEnd()) {
-        if (previous().type == SEMICOLON) return;
-        switch (peek().type) {
-        case CLASS:
-        case FUN:
-        case VAR:
-        case FOR:
-        case IF:
-        case WHILE:
-        case PRINT:
-        case RETURN:
-        return;
-        }
-        advance();
+            if (previous().type == SEMICOLON)
+                return;
+            switch (peek().type) {
+                case CLASS:
+                case FUN:
+                case VAR:
+                case FOR:
+                case IF:
+                case WHILE:
+                case PRINT:
+                case RETURN:
+                    return;
+            }
+            advance();
         }
     }
-
-
-}
 
 Expr parse() {
-    try {
-    return expression();
-    } catch (ParseError error) {
-    return null;
+    List<Stmt> parse() {
+        List<Stmt> statements = new ArrayList<>();
+        while (!isAtEnd()) {
+            statements.add(statement());
+        }
+        return statements;
     }
-    }
+}
 }
