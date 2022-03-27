@@ -17,7 +17,7 @@ class Parser {
         this.tokens = tokens;
 
     }
-
+    
     private Expr expression() {
         return eqality();
 
