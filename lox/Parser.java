@@ -3,6 +3,7 @@ package com.craftinginterpreters.lox;
 import java.util.List;
 import java.beans.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.RowFilter.ComparisonType;
 
 import static com.craftinginterpreters.lox.TokenType.*;
@@ -29,9 +30,48 @@ class Parser {
             return ifStatement();
         if (match(PRINT))
             return printStatement();
+        if (match(WHILE))
+            return whileStatement();
+        if (match(FOR))
+            return forStatement();
         if (match(LEFT_BRACE))
             return new Stmt.Block(block());
         return expressionStatement();
+    }
+
+    private Smtm forStatement() {
+        consume(LEFT_PAREN, "Expect '('after 'for'");
+        Stmt initializer;
+        if (match(SEMICOLON)) {
+            initializer = null;
+        } else if (match(VAR)) {
+            initializer = varDeclaration();
+        } else {
+            initializer = expressionStatement();
+        }
+        Expr condition = null;
+        if (!check(SEMICOLON)) {
+            condition = expression();
+        }
+        consume(SEMICOLON, "Expect ';' after loop condition.");
+        Expr increment = null;
+        if (!check(RIGHT_PAREN)) {
+            increment = expression();
+        }
+        consume(RIGHT_PAREN, "Expect ')' after for clauses.");
+        Stmt body = statement();
+        if (increment != null) {
+            body = new Stmt.Block(
+            Arrays.asList(
+            body,
+            new Stmt.Expression(increment)));
+        if(condition==null) condition= new Expr.Litteral(true);
+        body= new Stmt.While(condition,body);
+        if (initializer != null) {
+            body = new Stmt.Block(Arrays.asList(initializer, body));
+            }
+        return body;
+
     }
 
     private Stmt ifStatement() {
@@ -50,6 +90,24 @@ class Parser {
         Expr value = expression();
         consume(SEMICOLON, "Expect ';' after value.");
         return new Stmt.Print(value);
+    }
+
+    private Stmt varDeclaration() {
+        Token name = consume(IDENTIFIER, "Expect variable name.");
+        Expr initializer = null;
+        if (match(EQUAL)) {
+            initializer = expression();
+        }
+        consume(SEMICOLON, "Expect ';' after variable declaration.");
+        return new Stmt.Var(name, initializer);
+    }
+
+    private Stmt whileStatement() {
+        consume(LEFT_PAREN, "Expect '(' after 'while'.");
+        Expr condition = expression();
+        consume(RIGHT_PAREN, "Expect ')' after condition.");
+        Stmt body = statement();
+        return new Stmt.While(condition, body);
     }
 
     private Stmt expressionStatement() {
@@ -239,6 +297,7 @@ class Parser {
     }
 
 Expr parse() {
+
     List<Stmt> parse() {
         List<Stmt> statements = new ArrayList<>();
         while (!isAtEnd()) {
@@ -246,5 +305,4 @@ Expr parse() {
         }
         return statements;
     }
-}
-}
+}}
