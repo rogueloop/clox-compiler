@@ -24,7 +24,7 @@ return expr.value.toString();
 public String visitUnaryExpr(Expr.Unary expr) {
 return parenthesize(expr.operator.lexeme, expr.right);
 }
-}
+
 
 public static void main(String[] args) {
     Expr expression = new Expr.Binary(
@@ -36,3 +36,4 @@ public static void main(String[] args) {
     new Expr.Literal(45.67)));
     System.out.println(new AstPrinter().print(expression));
     }
+}
