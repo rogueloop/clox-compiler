@@ -359,7 +359,6 @@ class Parser {
     }
 
 Expr parse() {
-
     List<Stmt> parse() {
         List<Stmt> statements = new ArrayList<>();
         while (!isAtEnd()) {
