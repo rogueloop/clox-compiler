@@ -1,3 +1,4 @@
+//7 scanner class
 package com.craftinginterpreters.lox;
 
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ class Scanner {
         this.source = source;
 
     }
-
+    //10  We define the set of reserved words in a map
     private static final Map<String, TokenType> keywords;
     static {
         keywords = new HashMap<>();
@@ -38,11 +39,11 @@ class Scanner {
         keywords.put("var", VAR);
         keywords.put("while", WHILE);
     }
-
+    // 8 Then we have one little helper function that tells us if we’ve consumed all the characters.
     private boolean isAtEnd() {
         return current >= source.length();
-    }// helper function for single char
-
+    }
+    //9 helpers 
     private char advance() {
         current++;
         return source.charAt(current - 1);
@@ -56,7 +57,7 @@ class Scanner {
         String text = source.substring(start, current);
         tokens.add(new Token(type, text, literal, line));
     }
-
+    //8 token list 
     List<Token> scanTokens() {
         while (!isAtEnd()) {
             // We are at the beginning of the next lexeme.
@@ -66,7 +67,7 @@ class Scanner {
         tokens.add(new Token(EOF, "", null, line));
         return tokens;
     }
-
+// 9 Recognizing Lexemes (single char tokens)
     private void scanToken() {
         char c = advance();
         switch (c) {
@@ -100,7 +101,7 @@ class Scanner {
             case '*':
                 addToken(STAR);
                 break;
-            case '!';
+            case '!':
                 addToken(match('=') ? BANG_EQUAL : BANG);
                 break;
             case '=':

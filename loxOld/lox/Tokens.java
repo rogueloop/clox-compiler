@@ -1,5 +1,5 @@
 package com.craftinginterpreters.lox;
-
+// 6 token 
 class Token {
     final TokenType type;
     final String lexeme;

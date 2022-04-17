@@ -1,5 +1,5 @@
 package com.craftinginterpreters.lox;
-
+//it implements the visitor interface
 class AstPrinter implements Expr.Visitor<String> {
     String print(Expr expr) {
         return expr.accept(this);

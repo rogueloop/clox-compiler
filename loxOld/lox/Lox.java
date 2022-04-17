@@ -12,20 +12,20 @@ public class Lox {
     private static final Interpreter interpreter = new Interpreter();
     static boolean hadError = false;
     static boolean hadRuntimeError = false;
-
+//1 main methord
     public static void main(String[] args) throws IOException {
         if (args.length > 1) {
-            System.out.prinln("Usage : jlox [script]");
+            System.out.println("Usage : jlox [script]");
             System.exit(64);
         } else if (args.length == 1) {
-            runFile(arg[0]);
+            runFile(args[0]);
 
         } else {
             runPrompt();
         }
 
     }
-
+//2 Run file
     private static void runFile(String path) throws IOException {
         byte[] bytes = File.readAllBytes(Paths.get(path));
         run(new String(bytes, Charset.defaultCharset()));
@@ -35,7 +35,7 @@ public class Lox {
         if (hadRuntimeError)
             System.exit(70);
     }
-
+//3 run prompt 
     private static void runPrompt() throws IOException {
         InputStreamReader input = new InputStreamReader(System.in);
         BufferedReader reader = new BufferedReader(input);
@@ -48,10 +48,13 @@ public class Lox {
             hadError = false;
         }
     }
-
+//4 summon the scanner 
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
+        // For now, just print the tokens.
+        //for (Token token : tokens) {
+        //System.out.println(token);}
         Parser parser = new Parser(tokens);
         List<Stmt> statements = parser.parse();
         // Stop if there was a syntax error.
@@ -66,11 +69,11 @@ public class Lox {
         System.out.println(new AstPrinter().print(expression));
     }
 
-    // Error Handling
+//5 Error Handling
     static void error(int line, String message) {
         report(line, "", message);
     }
-
+//5 
     private static void report(int line, String where,
             String message) {
         System.err.println(
