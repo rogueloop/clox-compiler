@@ -1,10 +1,12 @@
+package craftinginterpreters.lox;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static lox.Tokentype.*;
+import static craftinginterpreters.lox.TokenType.* ;
+
 
 // implementing scanner class 
 class Scanner {
@@ -35,7 +37,7 @@ class Scanner {
         }
         // appends one final “end of file” token. That isn’t strictly needed, but it
         // makes our parser a little cleaner.
-        tokens.add(new Token(EOF, "", nul, line));
+        tokens.add(new Token(EOF, "", null, line));
         return tokens;
     }
 
@@ -124,7 +126,7 @@ class Scanner {
     private boolean match(char expected) {
         if (isAtEnd())
             return false;
-        if (source.charAt(Current) != expected)
+        if (source.charAt(current) != expected)
             return false;
         current++;
         return true;
@@ -139,25 +141,25 @@ class Scanner {
     }
 
     // helper functions
-    private boolian isAtEnd() {
+    private boolean isAtEnd() {
         return current >= source.length();
     }
 
     // The advance() method consumes the next character in the source file and
     // returns it.
-    private char advanced() {
-        return source.CharAt(Current++);
+    private char advance() {
+        return source.charAt(current++);
     }
 
     // is for output. It grabs the text of the current lexeme and creates a new
     // token for it.
-    private void addToken(Tokentype type) {
+    private void addToken(TokenType type) {
         addToken(type, null);
     }
 
     private void addToken(TokenType type, Object literal) {
         String text = source.substring(start, current);
-        tokens.add(new token(type, text, litteral, line));
+        tokens.add(new Token(type, text, literal, line));
     }
 
 }

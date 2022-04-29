@@ -1,5 +1,6 @@
 package com.craftinginterpreters.lox;
 
+package JLOX.lox;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -47,7 +48,7 @@ public class Lox {
     // core function to run the code into scanner
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
-        List<Token> tokens = scanner.scanTockens();
+        List<Token> tokens = scanner.scanTokens();
 
         // just print the tokens
         for (Token token : tokens) {
