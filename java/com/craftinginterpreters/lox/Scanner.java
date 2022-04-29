@@ -22,6 +22,26 @@ class Scanner {
     // and current points at the character currently being considered. The line
     // field tracks what source line current is on so we can produce tokens that
     // know their location.
+    private static final Map<String, TokenType> keywords;
+    static {
+        keywords = new HashMap<>();
+        keywords.put("and",    AND);
+        keywords.put("class",  CLASS);
+        keywords.put("else",   ELSE);
+        keywords.put("false",  FALSE);
+        keywords.put("for",    FOR);
+        keywords.put("fun",    FUN);
+        keywords.put("if",     IF);
+        keywords.put("nil",    NIL);
+        keywords.put("or",     OR);
+        keywords.put("print",  PRINT);
+        keywords.put("return", RETURN);
+        keywords.put("super",  SUPER);
+        keywords.put("this",   THIS);
+        keywords.put("true",   TRUE);
+        keywords.put("var",    VAR);
+        keywords.put("while",  WHILE);
+      }
 
     Scanner(String source) {
         this.source = source;
@@ -113,11 +133,69 @@ class Scanner {
                 break;
 
             // lexical errors
+            case '"': string(); break;
+            // case 'o':
+            //     if (match('r')) {
+            //         addToken(OR);
+            //     }this will return true for anu word with or 
             default:
-                Lox.error(line, "Unexpected charector.");
+            if (isDigit(c)) {
+                number();
+              }else if (isAlpha(c)) {
+                identifier();} 
+              else {
+                Lox.error(line, "Unexpected character.");
+              }
                 break;
         }
     }
+
+    private void identifier() {
+        while (isAlphaNumeric(peek())) advance();
+        String text = source.substring(start, current);
+        TokenType type = keywords.get(text);
+        if (type == null) type = IDENTIFIER;
+        addToken(type);
+      }
+    
+
+    private void number() {
+        while (isDigit(peek())) advance();
+    
+        // Look for a fractional part.
+        if (peek() == '.' && isDigit(peekNext())) {
+          // Consume the "."
+          advance();
+    
+          while (isDigit(peek())) advance();
+        }
+    
+        addToken(NUMBER,
+            Double.parseDouble(source.substring(start, current)));
+      }
+
+
+
+    //consume characters until we hit the " that ends the string. We also gracefully handle running out of input before the string is closed and report an error for that
+    private void string() {
+        while (peek() != '"' && !isAtEnd()) {
+          if (peek() == '\n') line++;
+          advance();
+        }
+    
+        if (isAtEnd()) {
+          Lox.error(line, "Unterminated string.");
+          return;
+        }
+    
+        // The closing ".
+        advance();
+    
+        // Trim the surrounding quotes.
+        String value = source.substring(start + 1, current - 1);
+        addToken(STRING, value);
+      }
+
 
     // Using match(), we recognize these lexemes in two stages. When we reach, for
     // example, !, we jump to its switch case. That means we know the lexeme starts
@@ -139,6 +217,26 @@ class Scanner {
             return '\0';
         return source.charAt(current);
     }
+
+    private char peekNext() {
+        if (current + 1 >= source.length()) return '\0';
+        return source.charAt(current + 1);
+      } 
+
+    private boolean isAlpha(char c) {
+        return (c >= 'a' && c <= 'z') ||
+               (c >= 'A' && c <= 'Z') ||
+                c == '_';
+      }
+    
+    private boolean isAlphaNumeric(char c) {
+        return isAlpha(c) || isDigit(c);
+      }
+   
+    private boolean isDigit(char c) {
+        return c >= '0' && c <= '9';
+      } 
+
 
     // helper functions
     private boolean isAtEnd() {
