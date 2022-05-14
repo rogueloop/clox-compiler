@@ -5,7 +5,7 @@ import java.util.List;
 abstract class Stmt {
   interface Visitor<R> {
     R visitBlockStmt(Block stmt);
-    // R visitClassStmt(Class stmt);
+    R visitClassStmt(Class stmt);
     R visitExpressionStmt(Expression stmt);
     R visitFunctionStmt(Function stmt);
     R visitIfStmt(If stmt);
@@ -83,19 +83,7 @@ abstract class Stmt {
 
     final Expr expression;
   }
-//   static class Return extends Stmt {
-//     Return(Token keyword, Expr value) {
-//       this.keyword = keyword;
-//       this.value = value;
-//     }
-//     @Override
-//     <R> R accept(Visitor<R> visitor) {
-//       return visitor.visitReturnStmt(this);
-//     }
 
-//     final Token keyword;
-//     final Expr value;
-//   }
 static class Function extends Stmt {
   Function(Token name, List<Token> params, List<Stmt> body) {
     this.name = name;
@@ -128,7 +116,24 @@ static class Return extends Stmt {
   final Expr value;
 }
 
+static class Class extends Stmt {
+  Class(Token name,
+        Expr.Variable superclass,
+        List<Stmt.Function> methods) {
+    this.name = name;
+    this.superclass = superclass;
+    this.methods = methods;
+  }
 
+  @Override
+  <R> R accept(Visitor<R> visitor) {
+    return visitor.visitClassStmt(this);
+  }
+
+  final Token name;
+  final Expr.Variable superclass;
+  final List<Stmt.Function> methods;
+}
   static class Var extends Stmt {
     Var(Token name, Expr initializer) {
       this.name = name;
@@ -144,6 +149,7 @@ static class Return extends Stmt {
     final Expr initializer;
   }
 
+  
   abstract <R> R accept(Visitor<R> visitor);
 }
 

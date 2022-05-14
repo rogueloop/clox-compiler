@@ -56,6 +56,37 @@ class Interpreter implements Expr.Visitor<Object>,
     }
     //Evaluating parentheses
     @Override
+    public Object visitSetExpr(Expr.Set expr) {
+      Object object = evaluate(expr.object);
+  
+      if (!(object instanceof LoxInstance)) { 
+        throw new RuntimeError(expr.name,
+                               "Only instances have fields.");
+      }
+  
+      Object value = evaluate(expr.value);
+      ((LoxInstance)object).set(expr.name, value);
+      return value;
+    }
+    @Override
+    public Object visitThisExpr(Expr.This expr) {
+      return lookUpVariable(expr.keyword, expr);
+    }
+    @Override
+    public Object visitSuperExpr(Expr.Super expr) {
+      int distance = locals.get(expr);
+      LoxClass superclass = (LoxClass)environment.getAt(
+          distance, "super");
+      LoxInstance object = (LoxInstance)environment.getAt(
+          distance - 1, "this");
+      LoxFunction method = superclass.findMethod(expr.method.lexeme);
+      if (method == null) {
+        throw new RuntimeError(expr.method,
+            "Undefined property '" + expr.method.lexeme + "'.");
+      }
+      return method.bind(object);
+    }
+    @Override
     public Object visitGroupingExpr(Expr.Grouping expr) {
       return evaluate(expr.expression);
     }
@@ -63,18 +94,45 @@ class Interpreter implements Expr.Visitor<Object>,
     private Object evaluate(Expr expr) {
         return expr.accept(this);
       }
-      void resolve(Expr expr, int depth) {
+    void resolve(Expr expr, int depth) {
         locals.put(expr, depth);
-      }
-    
+      }   
     private void execute(Stmt stmt) {
         stmt.accept(this);
       }
-      
-    
       @Override
       public Void visitBlockStmt(Stmt.Block stmt) {
         executeBlock(stmt.statements, new Environment(environment));
+        return null;
+      }
+      @Override
+      public Void visitClassStmt(Stmt.Class stmt) {
+        Object superclass = null;
+        if (stmt.superclass != null) {
+          superclass = evaluate(stmt.superclass);
+          if (!(superclass instanceof LoxClass)) {
+            throw new RuntimeError(stmt.superclass.name,
+                "Superclass must be a class.");
+          }
+        }
+        environment.define(stmt.name.lexeme, null);
+
+        if (stmt.superclass != null) {
+          environment = new Environment(environment);
+          environment.define("super", superclass);
+        }
+        Map<String, LoxFunction> methods = new HashMap<>();
+        for (Stmt.Function method : stmt.methods) {
+          LoxFunction function = new LoxFunction(method, environment,
+          method.name.lexeme.equals("init"));
+          methods.put(method.name.lexeme, function);
+        }    
+        LoxClass klass = new LoxClass(stmt.name.lexeme,(LoxClass)superclass, methods);
+        if (superclass != null) {
+          environment = environment.enclosing;
+        }
+    
+        environment.assign(stmt.name, klass);
         return null;
       }
       void executeBlock(List<Stmt> statements,
@@ -98,7 +156,8 @@ class Interpreter implements Expr.Visitor<Object>,
       } 
       @Override
       public Void visitFunctionStmt(Stmt.Function stmt) {
-        LoxFunction function = new LoxFunction(stmt, environment);
+        LoxFunction function = new LoxFunction(stmt, environment,
+                                           false);
         environment.define(stmt.name.lexeme, function);
         return null;
       }
@@ -160,8 +219,8 @@ class Interpreter implements Expr.Visitor<Object>,
 
      
     //Evaluating unary expressions
-    @Override
-    public Object visitUnaryExpr(Expr.Unary expr) {
+  @Override
+  public Object visitUnaryExpr(Expr.Unary expr) {
       Object right = evaluate(expr.right);
   
       switch (expr.operator.type) {
@@ -175,12 +234,12 @@ class Interpreter implements Expr.Visitor<Object>,
       // Unreachable.
       return null;
     }
-    @Override
-    public Object visitVariableExpr(Expr.Variable expr) {
+  @Override
+  public Object visitVariableExpr(Expr.Variable expr) {
       return lookUpVariable(expr.name, expr);
 
     }
-    private Object lookUpVariable(Token name, Expr expr) {
+  private Object lookUpVariable(Token name, Expr expr) {
       Integer distance = locals.get(expr);
       if (distance != null) {
         return environment.getAt(distance, name.lexeme);
@@ -191,11 +250,11 @@ class Interpreter implements Expr.Visitor<Object>,
   
   
 
-    private void checkNumberOperand(Token operator, Object operand) {
+  private void checkNumberOperand(Token operator, Object operand) {
         if (operand instanceof Double) return;
         throw new RuntimeError(operator, "Operand must be a number.");
       }
-      private void checkNumberOperands(Token operator,
+  private void checkNumberOperands(Token operator,
       Object left, Object right) {
         if (left instanceof Double && right instanceof Double) return;
 
@@ -205,15 +264,15 @@ class Interpreter implements Expr.Visitor<Object>,
       
 
     //false and nil are falsey, and everything else is truthy. 
-    private boolean isTruthy(Object object) {
+  private boolean isTruthy(Object object) {
         if (object == null) return false;
         if (object instanceof Boolean) return (boolean)object;
         return true;
       }
     
 //eval binary operaions
-    @Override
-    public Object visitBinaryExpr(Expr.Binary expr) {
+  @Override
+  public Object visitBinaryExpr(Expr.Binary expr) {
     Object left = evaluate(expr.left);
     Object right = evaluate(expr.right); 
 
@@ -257,8 +316,8 @@ class Interpreter implements Expr.Visitor<Object>,
     // Unreachable.
     return null;
     }
-    @Override
-    public Object visitCallExpr(Expr.Call expr) {
+  @Override
+  public Object visitCallExpr(Expr.Call expr) {
       Object callee = evaluate(expr.callee);
   
       List<Object> arguments = new ArrayList<>();
@@ -278,13 +337,24 @@ class Interpreter implements Expr.Visitor<Object>,
       }
       return function.call(this, arguments);
     }
-    private boolean isEqual(Object a, Object b) {
+  @Override
+  public Object visitGetExpr(Expr.Get expr) {
+      Object object = evaluate(expr.object);
+      if (object instanceof LoxInstance) {
+        return ((LoxInstance) object).get(expr.name);
+      }
+  
+      throw new RuntimeError(expr.name,
+          "Only instances have properties.");
+    }
+  
+  private boolean isEqual(Object a, Object b) {
         if (a == null && b == null) return true;
         if (a == null) return false;
     
         return a.equals(b);
       }
-    private String stringify(Object object) {
+  private String stringify(Object object) {
         if (object == null) return "nil";
     
         if (object instanceof Double) {
