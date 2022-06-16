@@ -7,5 +7,6 @@ gcc -Wall -g -c vm.c
 gcc -Wall -g -c main.c
 gcc -Wall -g -c compiler.c
 gcc -Wall -g -c scanner.c 
-gcc -o helloworld chunk.o debug.o memory.o value.o vm.o main.o compiler.o scanner.o -lm 
-./helloworld  
+gcc -Wall -g -c object.c
+gcc -o helloworld chunk.o debug.o memory.o value.o vm.o main.o compiler.o scanner.o object.o -lm
+./helloworld

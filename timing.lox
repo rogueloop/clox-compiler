@@ -1,0 +1,6 @@
+var c = 10;
+while(c<15){
+  print "hack";
+  c = c + 1;
+  print c;
+}

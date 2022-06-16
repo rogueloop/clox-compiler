@@ -2,5 +2,13 @@
     "java.project.sourcePaths": [
         "java/com",
         "JLOX/lox"
-    ]
+    ],
+    "files.associations": {
+        "value.h": "c",
+        "debug.h": "c",
+        "chunk.h": "c",
+        "common.h": "c",
+        "stdarg.h": "c",
+        "string.h": "c"
+    }
 }
