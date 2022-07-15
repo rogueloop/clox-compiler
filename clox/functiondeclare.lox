@@ -1,0 +1,5 @@
+fun areWeHavingItYet(a) {
+  print a;
+}
+
+areWeHavingItYet(78);
