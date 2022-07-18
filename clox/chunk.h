@@ -21,6 +21,7 @@ typedef enum {
   OP_PRINT,
   OP_JUMP,
   OP_JUMP_IF_FALSE,
+  OP_LOOP,
   OP_EQUAL,
   OP_GREATER,
   OP_LESS,
