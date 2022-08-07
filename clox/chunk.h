@@ -17,6 +17,8 @@ typedef enum {
   OP_SET_GLOBAL,
   OP_GET_UPVALUE,
   OP_SET_UPVALUE,
+  OP_GET_PROPERTY,
+  OP_SET_PROPERTY,
   OP_CLOSE_UPVALUE,
   OP_RETURN,
   OP_NOT,
@@ -34,6 +36,8 @@ typedef enum {
   OP_SUBTRACT,
   OP_MULTIPLY,
   OP_DIVIDE,
+  OP_CLASS,
+   OP_METHOD,
 } OpCode;
 
 typedef struct {

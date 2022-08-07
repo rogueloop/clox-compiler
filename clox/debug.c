@@ -17,8 +17,7 @@ static int simpleInstruction(const char* name, int offset) {
   return offset + 1;
 }
 
-static int byteInstruction(const char* name, Chunk* chunk,
-                           int offset) {
+static int byteInstruction(const char* name, Chunk* chunk,int offset) {
   uint8_t slot = chunk->code[offset + 1];
   printf("%-16s %4d\n", name, slot);
   return offset + 2; 
@@ -66,6 +65,11 @@ int disassembleInstruction(Chunk* chunk, int offset) {
       return byteInstruction("OP_GET_UPVALUE", chunk, offset);
     case OP_SET_UPVALUE:
       return byteInstruction("OP_SET_UPVALUE", chunk, offset);
+    case OP_GET_PROPERTY:
+      return constantInstruction("OP_GET_PROPERTY", chunk, offset);
+    case OP_SET_PROPERTY:
+      return constantInstruction("OP_SET_PROPERTY", chunk, offset);
+
     case OP_EQUAL:
       return simpleInstruction("OP_EQUAL", offset);
     case OP_POP:
@@ -125,6 +129,11 @@ int disassembleInstruction(Chunk* chunk, int offset) {
 
     case OP_RETURN:
       return simpleInstruction("OP_RETURN", offset);
+    case OP_CLASS:
+      return constantInstruction("OP_CLASS", chunk, offset);
+    case OP_METHOD:
+      return constantInstruction("OP_METHOD", chunk, offset);
+
     default:
       printf("Unknown opcode %d\n", instruction);
       return offset + 1;
