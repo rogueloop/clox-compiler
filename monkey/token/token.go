@@ -39,8 +39,12 @@ const (
 	ELSE     = "ELSE"
 	RETURN   = "RETURN"
 
-	EQ     = "=="
-	NOT_EQ = "!="
+	EQ       = "=="
+	NOT_EQ   = "!="
+	STRING   = "STRING"
+	LBRACKET = "["
+	RBRACKET = "]"
+	COLON    = ":"
 )
 
 var keywords = map[string]TokenType{

@@ -1,5 +1,6 @@
-fun sum(a, b, c) {
-  return a + b + c;
-}
+class Pair {}
 
-print 4 + sum(5, 6, 7);
+var pair = Pair();
+pair.first = 1;
+pair.second = 2;
+print pair.first + pair.second; // 3.

@@ -1,6 +1,5 @@
 var i = 0;
-while(8>i)
-{
+while(8>i){
     print "Hello";
     i = i+1;
 }

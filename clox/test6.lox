@@ -1,7 +1,8 @@
-var sum = 0;
-for(var i=0;i<101;i=i+1)
-{
-    sum = sum +i;
-
+fun outer() {
+  var x = "outside";
+  fun inner() {
+    print x;
+  }
+  inner();
 }
-print sum ;
+outer();

@@ -1,4 +1,7 @@
-var breakfast = "beignets";
-var beverage = "cafe au lait";
-breakfast = "beignets with " + beverage;
-print breakfast;
+var sum = 0;
+for(var i=0;i<101;i=i+1)
+{
+    sum = sum +i;
+
+}
+print sum ;
