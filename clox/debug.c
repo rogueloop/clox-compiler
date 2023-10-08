@@ -6,37 +6,37 @@
 
 
 void disassembleChunk(Chunk* chunk, const char* name) {
-  printf("== %s ==\n", name);
+  // printf("== %s ==\n", name);
 
   for (int offset = 0; offset < chunk->count;) {
     offset = disassembleInstruction(chunk, offset);
   }
 }
 static int simpleInstruction(const char* name, int offset) {
-  printf("%s\n", name);
+  // printf("%s\n", name);
   return offset + 1;
 }
 
 static int byteInstruction(const char* name, Chunk* chunk,int offset) {
   uint8_t slot = chunk->code[offset + 1];
-  printf("%-16s %4d\n", name, slot);
+  // printf("%-16s %4d\n", name, slot);
   return offset + 2; 
 }
 static int jumpInstruction(const char* name, int sign,
                            Chunk* chunk, int offset) {
   uint16_t jump = (uint16_t)(chunk->code[offset + 1] << 8);
   jump |= chunk->code[offset + 2];
-  printf("%-16s %4d -> %d\n", name, offset,
-         offset + 3 + sign * jump);
+  // printf("%-16s %4d -> %d\n", name, offset,
+        //  offset + 3 + sign * jump);
   return offset + 3;
 }
 
 static int constantInstruction(const char* name, Chunk* chunk,
                                int offset) {
   uint8_t constant = chunk->code[offset + 1];
-  printf("%-16s %4d '", name, constant);
-  printValue(chunk->constants.values[constant]);
-  printf("'\n");
+  // printf("%-16s %4d '", name, constant);
+  // printValue(chunk->constants.values[constant]);
+  // printf("'\n");
   return offset + 2;
 
 }
@@ -45,9 +45,9 @@ static int invokeInstruction(const char* name, Chunk* chunk,
                                 int offset) {
   uint8_t constant = chunk->code[offset + 1];
   uint8_t argCount = chunk->code[offset + 2];
-  printf("%-16s (%d args) %4d '", name, argCount, constant);
-  printValue(chunk->constants.values[constant]);
-  printf("'\n");
+  // printf("%-16s (%d args) %4d '", name, argCount, constant);
+  // printValue(chunk->constants.values[constant]);
+  // printf("'\n");
   return offset + 3;
 }
 
@@ -55,9 +55,9 @@ int disassembleInstruction(Chunk* chunk, int offset) {
   // printf("%04d ", offset);
   if (offset > 0 &&
       chunk->lines[offset] == chunk->lines[offset - 1]) {
-    printf("   | ");
+    // printf("   | ");
   } else {
-    printf("%4d ", chunk->lines[offset]);
+    // printf("%4d ", chunk->lines[offset]);
   }
   uint8_t instruction = chunk->code[offset];
   switch (instruction) {
@@ -128,14 +128,14 @@ int disassembleInstruction(Chunk* chunk, int offset) {
     case OP_CLOSURE: {
       offset++;
       uint8_t constant = chunk->code[offset++];
-      printf("%-16s %4d ", "OP_CLOSURE", constant);
-      printValue(chunk->constants.values[constant]);
-      printf("\n");
+      // printf("%-16s %4d ", "OP_CLOSURE", constant);
+      // printValue(chunk->constants.values[constant]);
+      // printf("\n");
       ObjFunction* function = AS_FUNCTION(chunk->constants.values[constant]);
       for (int j = 0; j < function->upvalueCount; j++) {
         int isLocal = chunk->code[offset++];
         int index = chunk->code[offset++];
-        printf("%04d|%s %d\n",offset - 2, isLocal ? "local" : "upvalue", index);
+        // printf("%04d|%s %d\n",offset - 2, isLocal ? "local" : "upvalue", index);
       }
       return offset;
     }

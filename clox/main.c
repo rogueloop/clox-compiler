@@ -13,7 +13,7 @@ static void repl() {
     printf("> ");
 
     if (!fgets(line, sizeof(line), stdin)) {
-      printf("\n");
+      // printf("\n");
       break;
     }
 

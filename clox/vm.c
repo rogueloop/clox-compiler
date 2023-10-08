@@ -277,13 +277,13 @@ static InterpretResult run() {
     } while (false)
   for (;;) {
     #ifdef DEBUG_TRACE_EXECUTION
-     printf("          ");
+    //  printf("          ");
     for (Value* slot = vm.stack; slot < vm.stackTop; slot++) {
-      printf("[ ");
-      printValue(*slot);
-      printf(" ]");
+      // printf("[ ");
+      // printValue(*slot);
+      // printf(" ]");
     }
-    printf("\n");
+    // printf("\n");
         disassembleInstruction(&frame->closure->function->chunk,
         (int)(frame->ip - frame->closure->function->chunk.code));
 
@@ -294,8 +294,8 @@ static InterpretResult run() {
       case OP_CONSTANT: {
         Value constant = READ_CONSTANT();
         push(constant);
-        printValue(constant);
-        printf("\n");
+        // printValue(constant);
+        // printf("\n");
         break;
       }
       case OP_NIL: push(NIL_VAL); break;
